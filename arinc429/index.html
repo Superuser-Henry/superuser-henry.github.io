@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From Scan to Signature | ARINC 429</title>
+<meta name="description" content="Explore the manufacturing ATPG and in-field LBIST experiments for an ARINC 429 controller.">
+<link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="#top" class="brand"><span class="chip" aria-hidden="true">▦</span> ARINC 429 <small>DFT STUDY</small></a><nav aria-label="Main navigation"><a href="#controller">Controller</a><a href="#methods">Methods</a><a href="#evidence">Evidence flow</a><a href="#results">Results</a></nav></header>
+<main id="top">
+<section class="hero wrap">
+<div><p class="eyebrow">Digital test engineering · ARINC 429</p><h1>From scan<br>to <em>signature.</em></h1><p class="intro">How much of the manufacturing test’s detection capability can an ARINC 429 controller recover during a short in-field self-test?</p><a class="button primary" href="#methods">Explore the test flow</a></div>
+<div class="scope" role="img" aria-label="Illustrative timing diagram showing clock pulses, scan enable, and signature readout">
+<div class="scope-header"><span><i></i> SIGNAL TRACE</span><small>ILLUSTRATIVE</small></div>
+<div class="trace"><b>CLK</b><div class="wave clock"></div></div>
+<div class="trace"><b>SCAN EN</b><div class="wave enable"></div></div>
+<div class="trace"><b>MISR</b><div class="wave misr"></div></div>
+<div class="scope-footer"><span>SHIFT</span><span>CAPTURE</span><span>READ</span></div>
+</div>
+</section>
+<div class="band"><div class="wrap metrics"><div><strong>4,640</strong><span>functional scan cells</span></div><div><strong>134,118</strong><span>shared stuck-at faults</span></div><div><strong>~12 ms</strong><span>256-pattern LBIST in simulation</span></div></div></div>
+<section id="controller" class="wrap section controller" aria-labelledby="controller-title">
+<h2 id="controller-title">What the controller does</h2>
+<p class="lede">ARINC 429 carries 32-bit words over one-way links between avionics units. The design under test is a digital peripheral that connects a host microcontroller to those links.</p>
+<div class="controller-flow" aria-label="Controller interfaces">
+<div><h3>Host microcontroller</h3><p>Reads and writes the peripheral over SPI.</p></div>
+<div><h3>ARINC 429 digital core</h3><p>Buffers words in FIFOs and handles transmit and receive logic.</p></div>
+<div><h3>Avionics links</h3><p>Two receive channels and one transmit channel.</p></div>
+</div>
+<p class="note">A factory tester can drive scan before installation. On-chip self-test can check digital logic at power-on or during maintenance, when that tester may be unavailable.</p>
+</section>
+<section id="methods" class="wrap section">
+<p class="eyebrow">Test architectures</p><h2>Two ways to drive the scan chains</h2>
+<p class="lede">Both methods shift test states into scan cells and capture circuit responses. Follow the signal path to see where stimuli come from and how each method decides whether the response matches.</p>
+<div class="console">
+<div class="console-top"><div class="segmented" aria-label="Test method"><button data-mode="atpg" aria-pressed="true">Manufacturing ATPG</button><button data-mode="lbist" aria-pressed="false">In-field LBIST</button></div><button id="play" class="quiet">Play flow</button></div>
+<ol id="stages" class="stages" aria-label="Test signal steps"></ol>
+<div class="step-detail"><div><p id="step-tag" class="eyebrow"></p><h3 id="step-title"></h3><p id="step-copy"></p></div><div class="config"><span class="eyebrow">Experiment setup</span><p id="setup-copy"></p></div></div>
+</div>
+<div class="method-notes"><article><h3>Manufacturing ATPG</h3><p>Automatic test pattern generation targets modeled faults deterministically. For a stuck-at fault, a pattern must drive the opposite logic value at the fault site and propagate the difference to a scan cell or output. The exported patterns carry stimulus and expected responses for tester-style replay.</p></article><article><h3>In-field LBIST</h3><p>A seeded pseudo-random pattern generator (PRPG) drives scan inputs. A multiple-input signature register (MISR) compacts captured responses into a signature for comparison with a fault-free value. Observation points expose internal signals. Control points help force useful internal values.</p></article></div>
+</section>
+<section id="evidence" class="section evidence"><div class="wrap">
+<p class="eyebrow">From simulation to comparison</p><h2>How the data moves</h2>
+<p class="lede">Select a stage to follow the evidence from the frozen netlist to the coverage metric.</p>
+<div class="pipeline"><ol id="pipeline" aria-label="Evidence processing steps"></ol><article id="pipeline-detail" class="pipeline-detail"><p id="artifact" class="eyebrow"></p><h3 id="data-title"></h3><p id="data-copy"></p><div id="data-stat" class="data-stat"></div></article></div>
+</div></section>
+<section id="results" class="wrap section">
+<p class="eyebrow">Measured results</p><h2>What fits in the self-test window?</h2>
+<p class="lede">Choose a pattern budget. Compare the two LBIST configurations on the same 134,118 core faults or view the share of the 106,626 manufacturing detections recovered by LBIST.</p>
+<div class="results-grid"><div class="result-panel"><div class="result-controls"><div id="budgets" class="segmented" aria-label="Pattern budget"><button data-budget="256" aria-pressed="true">256</button><button data-budget="1024" aria-pressed="false">1,024</button><button data-budget="4096" aria-pressed="false">4,096</button></div><label>Metric<select id="metric"><option value="recovered">Manufacturing detections recovered</option><option value="common">Shared-fault direct coverage</option></select></label></div>
+<p id="metric-definition" class="note" aria-live="polite"></p><div id="chart" class="chart" aria-label="LBIST comparison"></div><p id="timing" class="note"></p></div>
+<aside class="finding"><p class="eyebrow">Coverage and area</p><strong>86.46%</strong><p>With 32 test points, 256 patterns recovered more manufacturing detections than 4,096 patterns without test points (77.77%). The test-point design used <b>0.67% more standard-cell area</b> than the LBIST design without test points.</p></aside></div>
+<details><summary>View the complete experiment table</summary><div class="table-scroll"><table><thead><tr><th scope="col">LBIST patterns</th><th scope="col">Test points</th><th scope="col">Shared-fault direct coverage</th><th scope="col">Manufacturing detections recovered</th><th scope="col">Tessent overall fault coverage</th></tr></thead><tbody id="result-rows"></tbody></table></div></details>
+<details class="tradeoff"><summary>What changes when the test window is short?</summary>
+<div class="table-scroll"><table><thead><tr><th scope="col">LBIST configuration</th><th scope="col">ATPG detections recovered</th><th scope="col">Estimated cycles</th></tr></thead><tbody>
+<tr><th scope="row">256 patterns, 32 test points</th><td>86.46%</td><td>301,204</td></tr>
+<tr><th scope="row">4,096 patterns, no test points</th><td>77.77%</td><td>4,768,908</td></tr>
+</tbody></table></div>
+<p>The shorter run used about one-sixteenth the estimated scan, capture, and signature-flush cycles. It still missed 14,437 of the matched faults detected by manufacturing ATPG. The 4,096-pattern run with test points recovered 10,132 of those misses.</p>
+<p class="note">The 0.67% area increase is relative to LBIST without test points. External setup and signature-readback traffic were outside the measurement.</p>
+</details>
+<p class="note limits">Scope: digital stuck-at fault simulation and zero-delay gate-level replay. The controller timing excludes system mode changes and external signature readback. The historical 94.15% ATPG tool metric uses a different fault population and detection credit.</p>
+</section>
+</main><footer><div class="wrap"><strong>ARINC 429 DFT study</strong><span>Experimental evidence · November 2026</span></div></footer>
+</body></html>
