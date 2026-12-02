@@ -26,25 +26,19 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: record-to-text/package-lock.json
+          cache-dependency-path: tools/whisper-desk/package-lock.json
 
       - name: Install and build Whisper Desk
-        working-directory: record-to-text
+        working-directory: tools/whisper-desk
         run: |
           npm ci
           npm test
 
       - name: Assemble Pages artifact
         run: |
-          mkdir -p _site/record-to-text
-          rsync -a \
-            --exclude='.git/' \
-            --exclude='.github/' \
-            --exclude='.idea/' \
-            --exclude='_site/' \
-            --exclude='record-to-text/' \
-            ./ _site/
-          cp -R record-to-text/dist/. _site/record-to-text/
+          mkdir -p _site/tools/whisper-desk
+          rsync -a --exclude='/tools/whisper-desk/' index.html site.webmanifest assets projects tools _site/
+          cp -R tools/whisper-desk/dist/. _site/tools/whisper-desk/
           touch _site/.nojekyll
 
       - name: Configure Pages

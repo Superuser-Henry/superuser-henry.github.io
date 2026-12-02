@@ -27,7 +27,7 @@ npm run build
 
 1. 构建并测试本工具；
 2. 保留个人主页原有静态文件；
-3. 把本工具的构建产物发布到 `/record-to-text/`。
+3. 把本工具的构建产物发布到 `/tools/whisper-desk/`。
 
 首次使用该工作流时，请在 GitHub 仓库的 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。之后每次推送到 `main` 都会自动发布。
 

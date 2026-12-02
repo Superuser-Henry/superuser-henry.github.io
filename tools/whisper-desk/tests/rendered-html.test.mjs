@@ -169,12 +169,12 @@ test("removes server-only starter files", async () => {
 
 test("includes the outer GitHub Pages deployment workflow", async () => {
   const workflow = await readFile(
-    new URL("../../.github/workflows/pages.yml", import.meta.url),
+    new URL("../../../.github/workflows/pages.yml", import.meta.url),
     "utf8",
   );
 
   assert.match(workflow, /branches: \[main\]/);
-  assert.match(workflow, /working-directory: record-to-text/);
-  assert.match(workflow, /record-to-text\/dist/);
+  assert.match(workflow, /working-directory: tools\/whisper-desk/);
+  assert.match(workflow, /tools\/whisper-desk\/dist/);
   assert.match(workflow, /actions\/deploy-pages@v4/);
 });
