@@ -34,12 +34,8 @@ jobs:
           npm ci
           npm test
 
-      - name: Assemble Pages artifact
-        run: |
-          mkdir -p _site/tools/whisper-desk
-          rsync -a --exclude='/tools/whisper-desk/' index.html site.webmanifest assets projects tools _site/
-          cp -R tools/whisper-desk/dist/. _site/tools/whisper-desk/
-          touch _site/.nojekyll
+      - name: Build and test portfolio and tool aliases
+        run: npm test
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -47,7 +43,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: _site
+          path: dist
 
   deploy:
     environment:

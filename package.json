@@ -1,0 +1,13 @@
+{
+  "name": "henry-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "photos": "node scripts/prepare-photos.cjs",
+    "preview": "node preview.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  }
+}
