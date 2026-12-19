@@ -3,8 +3,8 @@
   "short_name": "Henry.H",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
+  "background_color": "#f8f8f8",
+  "theme_color": "#f8f8f8",
   "icons": [
     {
       "src": "assets/icons/favicon-192.png",
