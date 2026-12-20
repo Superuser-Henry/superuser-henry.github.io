@@ -10,7 +10,7 @@
     const tag = document.createElement('span');
     tag.className = 'you';
     tag.setAttribute('aria-hidden','true');
-    tag.textContent = 'You';
+    tag.textContent = document.documentElement.lang === 'zh-CN' ? '你' : 'You';
     document.body.append(tag);
 
     const ink = ['#744cf6','#ff5004','#2089df','#eb5190','#07a07c'];

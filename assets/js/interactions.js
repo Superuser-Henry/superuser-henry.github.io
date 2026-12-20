@@ -2,6 +2,7 @@
   'use strict';
   const $ = (selector, root = document) => root.querySelector(selector);
   const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const zh = document.documentElement.lang === 'zh-CN';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const scrollBehavior = () => reducedMotion.matches ? 'instant' : 'smooth';
 
@@ -13,7 +14,7 @@
   const desktopLayout = matchMedia('(min-width: 961px)');
   function setMobileMenu(open) {
     hamburger.setAttribute('aria-expanded', String(open));
-    hamburger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    hamburger.setAttribute('aria-label', zh ? (open ? '关闭菜单' : '打开菜单') : open ? 'Close menu' : 'Open menu');
     header.classList.toggle('menu-open', open);
     if (!open) toolMenu.open = false;
   }
@@ -59,7 +60,7 @@
   }, {passive:true});
   updateHeader();
   const clock = $('#local-time');
-  const formatter = new Intl.DateTimeFormat('en-US', {timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'});
+  const formatter = new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en-US', {timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'});
   function tick() {
     const now = new Date();
     clock.dateTime = now.toISOString();
@@ -86,7 +87,7 @@
       count++;
     });
     showAll.hidden = key !== 'featured';
-    $('#filter-status').textContent = count + ' projects shown';
+    $('#filter-status').textContent = zh ? '显示 ' + count + ' 个项目' : count + ' projects shown';
     if (remember) {
       const url = new URL(location.href);
       if (key === 'featured') url.searchParams.delete('filter');
@@ -227,20 +228,34 @@
 
   // Scroll snapping works natively on touch and trackpads. Support mouse drags too.
   const [previous, next] = all('[data-slide]');
+  // During smooth scrolling, count clicks from the requested destination.
+  let destination = null;
   function updateArrows() {
-    previous.disabled = reel.scrollLeft < 2;
-    next.disabled = reel.scrollLeft + reel.clientWidth >= reel.scrollWidth - 2;
+    if (destination !== null && Math.abs(reel.scrollLeft - destination) < 2) destination = null;
+    const left = destination ?? reel.scrollLeft;
+    previous.disabled = left < 2;
+    next.disabled = left + reel.clientWidth >= reel.scrollWidth - 2;
+  }
+  function releaseDestination() {
+    destination = null;
+    updateArrows();
   }
   function move(direction) {
-    const limit = reel.scrollWidth - reel.clientWidth;
-    const active=slides.filter(slide=>!slide.hidden);
-    const origin = active[0].offsetLeft;
-    const positions = active.map(slide => Math.min(slide.offsetLeft - origin, limit));
-    const position = direction > 0
-      ? positions.find(left => left > reel.scrollLeft + 2)
-      : positions.findLast(left => left < reel.scrollLeft - 2);
-    reel.scrollTo({ left:position ?? (direction > 0 ? limit : 0),behavior:scrollBehavior() });
+    const limit = Math.max(0, reel.scrollWidth - reel.clientWidth);
+    const active = slides.filter(slide => !slide.hidden);
+    if (!active.length || !limit) return;
+    const origin = active[0].getBoundingClientRect().left;
+    const positions = active.map(slide => Math.min(slide.getBoundingClientRect().left - origin, limit));
+    const left = destination ?? reel.scrollLeft;
+    destination = direction > 0
+      ? positions.find(x => x > left + 2) ?? limit
+      : positions.reverse().find(x => x < left - 2) ?? 0;
+    reel.scrollTo({left:destination, behavior:scrollBehavior()});
+    updateArrows();
   }
+  reel.addEventListener('pointerdown', releaseDestination, {passive:true});
+  reel.addEventListener('wheel', releaseDestination, {passive:true});
+  reel.addEventListener('keydown', releaseDestination);
   const categories=all('[data-category]');
   for (const button of categories) button.addEventListener('click',()=>{
     for (const item of categories) item.setAttribute('aria-pressed',String(item===button));
@@ -251,12 +266,12 @@
       if (!slide.hidden) $('.caption small',slide).textContent=String(++count).padStart(2,'0');
     }
     reel.scrollTo({left:0,behavior:'instant'});
-    updateArrows();
+    releaseDestination();
   });
   previous.addEventListener('click', () => move(-1));
   next.addEventListener('click', () => move(1));
   reel.addEventListener('scroll',updateArrows,{passive:true});
-  new ResizeObserver(updateArrows).observe(reel);
+  new ResizeObserver(releaseDestination).observe(reel);
   updateArrows();
   let drag;
   reel.addEventListener('pointerdown', event => {
@@ -295,7 +310,7 @@
       const [id]=available.splice(Math.floor(Math.random()*available.length),1);
       const photo=photoById.get(id);
       btn.dataset.photo = photo.id;
-      btn.setAttribute('aria-label','View photo — ' + photo.title);
+      btn.setAttribute('aria-label',(zh ? '查看照片 · ' : 'View photo — ') + photo.title);
       img.alt = photo.alt;
       portfolioPhotos.set(img,photo.id);
       if (!reducedMotion.matches) {
@@ -311,7 +326,7 @@
   function schedule() {
     clearTimeout(timer);
     auto.textContent=paused?'▶':'Ⅱ';
-    auto.title=paused?'Resume automatic shuffle':'Pause automatic shuffle';
+    auto.title=zh ? (paused ? '恢复自动换图' : '暂停自动换图') : paused?'Resume automatic shuffle':'Pause automatic shuffle';
     auto.setAttribute('aria-label',auto.title);
     if (paused || document.hidden || $('dialog[open]')) return;
     timer=setTimeout(()=>{
@@ -333,14 +348,14 @@
     clearTimeout(clearStatus);
     try {
       await navigator.clipboard.writeText(copy.dataset.email);
-      status.textContent = 'Email copied';
+      status.textContent = zh ? '邮箱地址已复制' : 'Email copied';
     } catch {
       const range = document.createRange();
       range.selectNodeContents($('.email a'));
       const selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
-      status.textContent = 'Address selected. Copy to save it.';
+      status.textContent = zh ? '已选中邮箱地址，请复制。' : 'Address selected. Copy to save it.';
     }
     clearStatus = setTimeout(()=>{ status.textContent = ''; },2500);
   });
