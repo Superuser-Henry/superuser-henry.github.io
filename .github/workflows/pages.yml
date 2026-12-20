@@ -35,7 +35,9 @@ jobs:
           npm test
 
       - name: Build and test portfolio and tool aliases
-        run: npm test
+        run: |
+          test -s tools/whisper-desk/dist/index.html
+          npm test
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
