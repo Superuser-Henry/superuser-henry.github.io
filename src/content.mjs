@@ -9,20 +9,36 @@ export const socials = [
 export const email = 'shenqiuh@smu.edu';
 export const resume = 'assets/documents/Henry_Huang_Resume.pdf';
 
+export const portraits = new Set(['henry','sax','ride','rest','plane','stands','stars','friends','cockpit','band','garage']);
 export const gallery = [
   ['sax', 'On stage', 'Henry performing on saxophone under blue stage lights'],
-  ['ride', 'Race day', 'A group of cyclists racing on a closed road'],
+  ['ride', 'Cycling training', 'A group of cyclists training on a closed road'],
   ['ecu', 'On the workbench', 'An open Miata engine control unit next to a multimeter'],
-  ['flight', 'At the gate', 'A laptop showing aircraft traffic at an airport window'],
+  ['plane', 'On the apron', 'Henry giving a thumbs-up beside a small aircraft'],
+  ['stands', 'In the stands', 'Henry in a blue bow tie and Mustang Band uniform'],
   ['henry', 'By the water', 'Henry smiling and pointing at the camera by the water'],
+  ['rest', 'After the ride', 'Henry resting on the grass beside his road bike'],
   ['lake', 'White Rock Lake', 'A road bike leaning against a bench at White Rock Lake'],
+  ['cockpit', 'Flight deck visit', 'Henry sitting at the controls of a parked airliner'],
   ['garage', 'Under the car', 'Henry working underneath a car on a lift'],
   ['tokyo', 'Sensō-ji, Tokyo', 'People walking along the shops near Sensō-ji in Tokyo'],
   ['band', 'Mustang Band', 'Henry playing saxophone with the SMU Mustang Band'],
+  ['friends', 'Game night', 'A group portrait with the Mustang Band in the stadium'],
+  ['stars', 'Under the stars', 'Henry laughing beneath a starry sky'],
   ['dusk', 'Last light', 'A wooden pier stretching into a lake at sunset']
 ];
 
 export const experience = [
+  {
+    when: 'Sep 2026 – Present', title: 'Safran Electronics & Defense',
+    role: 'Electrical Engineering Intern, Avionics MRO · Grand Prairie, TX',
+    body: 'Sometimes my job is to cut the power. The trick is knowing exactly when to turn it back on. At Safran, I developed an asynchronous power interrupt method. An external test bench times each cut to last about 100 milliseconds, triggering eight power supply test patterns during programming.',
+    notes: [
+      ['Test bench', 'I draw schematics for an avionics test box and reverse-engineer the communication protocols the equipment uses.'],
+      ['Fault isolation', 'I use each bench result to decide what to test next, narrowing down the possible causes of a fault.'],
+      ['Repair decisions', 'For critical repairs, I work with local teams and engineering headquarters in France. I guide technicians through troubleshooting and issue engineering dispositions and repair approvals.']
+    ]
+  },
   {
     when: 'Summer 2026', title: 'Beckhoff Automation', role: 'Engineering intern',
     body: 'I worked on machines that had to see, decide, and move in sync. On one line, a camera located each part and a conveyor carried it to a rotary cutter. I calibrated the camera and connected it to the motion controls in TwinCAT.',
@@ -33,11 +49,11 @@ export const experience = [
     ]
   },
   {
-    when: 'Aug 2025 – May 2026', title: 'Automotive radar', role: 'TI-sponsored senior design',
+    when: 'Aug 2025 – May 2026', title: 'Automotive Radar with Texas Instruments', role: 'Senior Design',
     body: 'A radar can see several cars at once. Which one matters to the driver? I wrote range, relative velocity, and target selection logic for a forward collision warning system and tested it on the road using TI’s 77 GHz AWR2944P radar.'
   },
   {
-    when: '2025', title: 'SMU Lyle School of Engineering', role: 'Semiconductor research & teaching',
+    when: '2025', title: 'SMU Lyle School of Engineering', role: 'Researcher and TA @ Semiconductor Department',
     body: 'I tested digital logic in Siemens Tessent and helped 20 students set up lab equipment and troubleshoot their experiments. In a separate fabrication course, I learned how a transistor goes from a drawing to a device on a wafer.',
     link: ['Explore the chip test study', 'projects/arinc-429/']
   },

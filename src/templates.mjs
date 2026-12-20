@@ -1,5 +1,5 @@
 import { filters, tools, work } from './projects.mjs';
-import { email, experience, gallery, resume, socials } from './content.mjs';
+import { email, experience, gallery, portraits, resume, socials } from './content.mjs';
 import { icon, mark, smile, underline, scribbles, props } from './graphics.mjs';
 import { artwork } from './artwork.mjs';
 import { picture } from './photo.mjs';
@@ -31,12 +31,14 @@ function header() {
   </header>`;
 }
 
-function postcard(id) {
+function postcard(id,i) {
+  if (!portraits.has(id)) throw Error('Only portraits belong in the hero');
+  const slot = ['henry','sax','ecu','ride'][i];
   const [,caption,alt] = gallery.find(([key]) => key === id);
-  return `<div class="postcard p-${id}">
+  return `<div class="postcard p-${slot}">
     <button type="button" data-photo="${id}" aria-label="View photo — ${caption}" aria-haspopup="dialog">
       <span class="print">${picture(id,alt,'hero')}<span class="photo-hover">${icon('expand',16)}</span></span>
-    </button>${scribbles[id]}
+    </button>${scribbles[slot]}
   </div>`;
 }
 
@@ -54,19 +56,19 @@ function hero() {
           <a class="pill secondary" href="#about">About me ${icon('upRight',17)}</a>
         </div>
       </div>
-      <div class="scattered">${['henry','sax','ecu','ride'].map(postcard).join('')}</div>
+      <div class="scattered">${['henry','sax','rest','plane'].map(postcard).join('')}</div>
     </div>
     <div class="hero-meta shell">
       <span>${icon('pin',16)} Dallas, TX <span class="dot"></span> <time id="local-time" aria-label="Local time in Dallas"></time></span>
-      <button class="shuffle" type="button">${icon('shuffle',17)} Shuffle photos</button>
+      <span class="shuffle-controls"><button type="button" class="autoplay" aria-label="Pause automatic shuffle" title="Pause automatic shuffle">Ⅱ</button><button class="shuffle" type="button">${icon('shuffle',17)} Shuffle photos</button></span>
     </div>
   </section>`;
 }
 
-const projectCard = ({art, title, group, label, text, featured, href, unavailable}) => {
+const projectCard = ({art, title, group, label, text, featured, stats, href, dialog, unavailable}) => {
   const action = href
     ? `<a href="${href}" ${href.startsWith('https:') || href.endsWith('.pdf') ? external : ''}>`
-    : '<button class="repair-link" data-repair aria-haspopup="dialog">';
+    : `<button type="button" data-project-dialog aria-controls="${dialog}" aria-haspopup="dialog">`;
   const heading = unavailable ? title : `${action}${title}<span>${icon(href ? 'upRight' : 'expand',21)}</span>${href ? '</a>' : '</button>'}`;
   return `<article class="project-card" data-group="${group}" ${featured ? 'data-featured' : ''}>
     <div class="project-visual art-${art}" aria-hidden="true">${artwork(art)}</div>
@@ -75,6 +77,7 @@ const projectCard = ({art, title, group, label, text, featured, href, unavailabl
       ${unavailable ? '<span class="notice">Temporarily unavailable</span>' : `<span class="label">${label}</span>`}
     </div>
     <p>${text}</p>
+    ${stats ? `<small class="project-stats">${stats}</small>` : ''}
   </article>`;
 };
 
@@ -93,7 +96,7 @@ function history() {
   return `<section class="history section" id="experience"><div class="shell history-grid">
     <div class="history-heading">${heading('Experience')}${resumeLink('View résumé')}</div>
     <div class="rows">${experience.map(({when,title,role,body,notes,photo,link}, i) =>
-      `<details class="entry" ${!i ? 'open' : ''}>
+      `<details class="entry" name="experience" ${!i ? 'open' : ''}>
         <summary><span class="when">${when}</span><h3>${title}</h3><span class="role">${role}</span><span aria-hidden="true" class="toggle"></span></summary>
         <div class="entry-body"><p>${body}</p>
           ${notes ? `<dl>${notes.map(([heading,text])=>`<div><dt>${heading}</dt><dd>${text}</dd></div>`).join('')}</dl>` : ''}
@@ -109,15 +112,19 @@ function about() {
     <button class="about-photo" data-photo="band" aria-label="View Mustang Band photo" aria-haspopup="dialog">${picture('band','Henry playing saxophone with the Mustang Band')}<span class="photo-hover">${icon('expand')}</span></button>
     <div class="about-copy">${heading('About me')}
       <p>I’m Shenqiu Huang. My friends call me Henry. I grew up in Shanghai and now live in Dallas, where I study electrical and computer engineering at Southern Methodist University and minor in saxophone performance.</p>
-      <p>I like figuring out why something sounds a little off. Sometimes that means checking a signal on an oscilloscope. Sometimes it means listening for my part in the Mustang Band.</p>
-      <p>Away from the lab, you’ll find me riding around White Rock Lake, learning to fly a Cessna 172, or planning a trip to visit friends.</p>
+      <p>I fell in love with aviation when I started studying ECE. In the lab, I learned how devices talk to each other by tracing signals on an oscilloscope. When I started flying, I found myself just as fascinated by the Garmin display in the cockpit.</p>
+      <p>I could spend hours studying how one screen brings pitch, bank angle, and altitude together. To me, the art of avionics is turning analog signals into a digital picture a pilot can read at a glance. That’s the kind of precision I want to bring to my own work.</p>
+      <p>Away from my work at Safran and the lab at SMU, you’ll find me cycling around White Rock Lake, learning to fly a Cessna 172 at KHQZ, or planning a trip to visit friends.</p>
       <a class="underlink" href="#contact">Say hello ${icon('down')}</a>
     </div>
   </section>
   <section class="gallery section" id="gallery" aria-label="Photo gallery">
     <div class="section-head shell">${heading('Life in frames')}${arrows('slide','photo')}</div>
+    <div class="shell filters gallery-filters" role="group" aria-label="Filter photos">
+      ${[['all','All'],['portrait','Portraits'],['other','Other']].map(([key,label])=>`<button class="pill tab" type="button" data-category="${key}" aria-pressed="${key==='all'}">${label}</button>`).join('')}
+    </div>
     <div class="reel">${gallery.map(([key,title,alt],i) =>
-      `<button data-photo="${key}" aria-label="View photo — ${title}" aria-haspopup="dialog">
+      `<button data-kind="${portraits.has(key) ? 'portrait' : 'other'}" data-photo="${key}" aria-label="View photo — ${title}" aria-haspopup="dialog">
         <span class="frame">${picture(key,alt,'reel')}<span class="photo-hover">${icon('expand',18)}</span></span>
         <span class="caption"><span>${title}</span><small>${String(i+1).padStart(2,'0')}</small></span>
       </button>`).join('')}</div>
@@ -143,6 +150,25 @@ function footer() {
   </footer>`;
 }
 
+function researchDialog({dialog, title, label, pdf, summary, details}) {
+  return `<dialog class="research" id="${dialog}" aria-labelledby="${dialog}-title">
+    <div class="dialog-bar"><h2 id="${dialog}-title">${title}</h2>${close('project')}</div>
+    <a class="spread art-${dialog}" href="${pdf}" ${external} aria-label="Open ${title} PDF">
+      ${[1,2].map(page => `<img data-src="assets/images/${dialog}-${page}.webp" alt="">`).join('')}
+    </a>
+    <div class="repair-story">
+      <div><small>${label}</small>
+        <p>${summary}</p>
+        <footer>
+          <a class="pdf-link" href="${pdf}" ${external}>Open PDF ${icon('upRight',14)}</a>
+          <a class="pdf-link" href="${pdf}" download>Download ${icon('download',16)}</a>
+          ${details ? `<a class="pdf-link" href="${details}">Project details ${icon('right',16)}</a>` : ''}
+        </footer>
+      </div>
+    </div>
+  </dialog>`;
+}
+
 function dialogs() {
   return `<dialog class="viewer" aria-labelledby="lightbox-label">
     <div class="viewer-image"><img data-slot="viewer" alt="" decoding="async" fetchpriority="high">${close('photo')}</div>
@@ -159,6 +185,7 @@ function dialogs() {
       <img alt="One-page résumé for Shenqiu (Henry) Huang. Open the PDF for the full text." data-src="assets/images/resume.webp">
     </a></div>
   </dialog>
+  ${work.filter(item => item.pdf).map(researchDialog).join('')}
   <dialog id="repair" aria-labelledby="repair-title">
     <div class="dialog-bar"><h2 id="repair-title">Miata ECU Repair</h2>${close('project')}</div>
     <div class="repair-story">

@@ -75,21 +75,6 @@ export const photos = {
       "2560": "lake.webp"
     }
   },
-  "flight": {
-    "width": 2048,
-    "height": 1536,
-    "files": {
-      "160": "flight-160.webp",
-      "256": "flight-256.webp",
-      "384": "flight-384.webp",
-      "540": "flight-sm.webp",
-      "800": "flight-800.webp",
-      "1080": "flight-1080.webp",
-      "1440": "flight-1440.webp",
-      "1920": "flight-1920.webp",
-      "2048": "flight.webp"
-    }
-  },
   "tokyo": {
     "width": 2304,
     "height": 1536,
@@ -169,6 +154,96 @@ export const photos = {
       "1440": "dusk-1440.webp",
       "1920": "dusk-1920.webp",
       "2560": "dusk.webp"
+    }
+  },
+  "rest": {
+    "width": 2400,
+    "height": 3200,
+    "files": {
+      "160": "rest-160.webp",
+      "256": "rest-256.webp",
+      "384": "rest-384.webp",
+      "540": "rest-sm.webp",
+      "800": "rest-800.webp",
+      "1080": "rest-1080.webp",
+      "1440": "rest-1440.webp",
+      "1920": "rest-1920.webp",
+      "2400": "rest.webp"
+    }
+  },
+  "stars": {
+    "width": 2400,
+    "height": 3200,
+    "files": {
+      "160": "stars-160.webp",
+      "256": "stars-256.webp",
+      "384": "stars-384.webp",
+      "540": "stars-sm.webp",
+      "800": "stars-800.webp",
+      "1080": "stars-1080.webp",
+      "1440": "stars-1440.webp",
+      "1920": "stars-1920.webp",
+      "2400": "stars.webp"
+    }
+  },
+  "plane": {
+    "width": 2560,
+    "height": 1707,
+    "files": {
+      "160": "plane-160.webp",
+      "256": "plane-256.webp",
+      "384": "plane-384.webp",
+      "540": "plane-sm.webp",
+      "800": "plane-800.webp",
+      "1080": "plane-1080.webp",
+      "1440": "plane-1440.webp",
+      "1920": "plane-1920.webp",
+      "2560": "plane.webp"
+    }
+  },
+  "friends": {
+    "width": 2560,
+    "height": 1920,
+    "files": {
+      "160": "friends-160.webp",
+      "256": "friends-256.webp",
+      "384": "friends-384.webp",
+      "540": "friends-sm.webp",
+      "800": "friends-800.webp",
+      "1080": "friends-1080.webp",
+      "1440": "friends-1440.webp",
+      "1920": "friends-1920.webp",
+      "2560": "friends.webp"
+    }
+  },
+  "stands": {
+    "width": 2560,
+    "height": 1710,
+    "files": {
+      "160": "stands-160.webp",
+      "256": "stands-256.webp",
+      "384": "stands-384.webp",
+      "540": "stands-sm.webp",
+      "800": "stands-800.webp",
+      "1080": "stands-1080.webp",
+      "1440": "stands-1440.webp",
+      "1920": "stands-1920.webp",
+      "2560": "stands.webp"
+    }
+  },
+  "cockpit": {
+    "width": 2560,
+    "height": 1920,
+    "files": {
+      "160": "cockpit-160.webp",
+      "256": "cockpit-256.webp",
+      "384": "cockpit-384.webp",
+      "540": "cockpit-sm.webp",
+      "800": "cockpit-800.webp",
+      "1080": "cockpit-1080.webp",
+      "1440": "cockpit-1440.webp",
+      "1920": "cockpit-1920.webp",
+      "2560": "cockpit.webp"
     }
   }
 };
