@@ -9,10 +9,15 @@ const raw = 'gallery/RAW pic for web/';
 const originals = {
   henry: raw+'PointingYou.jpg', sax: raw+'saxophone.JPEG',
   ride: raw+'Cycling.JPEG', ecu: raw+'ECU.JPEG', lake: raw+'BicycleandLake.heic',
-  flight: raw+'flight.JPEG', tokyo: raw+'Senso-ji.JPEG',
+  tokyo: raw+'Senso-ji.JPEG',
   // The uncropped, portrait-oriented file includes a license plate.
   garage: 'gallery/FixingCar.jpg', band:'projects/Band.jpg',
   atlas:'projects/ATLAS.JPEG', ieee:'projects/IEEEStudent.jpg', dusk:'BackgroundPic.avif'
+};
+
+const additions = {
+  rest:'IMG_4597.jpeg', stars:'IMG_5042.jpeg', plane:'DSCF3015.jpeg',
+  friends:'DSC08178 2.JPG', stands:'IMG_7006.JPG', cockpit:'IMG_7085.jpeg'
 };
 
 async function save(file,data) {
@@ -32,14 +37,20 @@ function quality(w) {
 async function generate() {
   const [folder, lakePNG] = process.argv.slice(2);
   if (!folder) throw new Error('Pass the original assets/images directory, then an optional lossless HEIC conversion.');
-  const catalog = {};
+  const catalog = {...(await import('../src/photo-catalog.mjs')).photos};
+  delete catalog.flight;
+  const extra = process.argv[4];
+  const sources = folder==='--extra' ? {} : {...originals};
+  if (extra || folder==='--extra') {
+    for (const [id,name] of Object.entries(additions)) sources[id]=resolve(extra || lakePNG,name);
+  }
   await mkdir(out,{recursive:true});
-  for (const [key,relative] of Object.entries(originals)) {
-    const file = key==='lake' && lakePNG ? lakePNG : join(folder,relative);
+  for (const [key,relative] of Object.entries(sources)) {
+    const file = key==='lake' && lakePNG ? lakePNG : resolve(folder,relative);
     // Decode once, normalize orientation and colour, never enlarge. The raw
     // pixel buffer carries no EXIF, geolocation, embedded previews or XMP.
     const {data,info:{width,height,channels}} = await sharp(file).rotate()
-      .resize({ width:2560,withoutEnlargement:true }).toColourspace('srgb')
+      .resize({ width:2560,height:3200,fit:"inside",withoutEnlargement:true }).toColourspace('srgb')
       .removeAlpha().raw().toBuffer({resolveWithObject:true});
     const widths=[160,256,384,540,800,1080,1440,1920].filter(w=>w<width*.94);
     widths.push(width);

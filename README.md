@@ -62,7 +62,6 @@ npm test
 | Instax Layout | `/instax/` | `/tools/instax-layout/` |
 | Whisper Desk | `/whisper/` | `/tools/whisper-desk/` |
 | smartADSB | `/adsb/` | `/tools/smart-adsb/` |
-| Life Balance | `/balance/` | `/tools/work-life-balance/` |
 
 Whisper Desk 从 `tools/whisper-desk/dist` 读取构建产物。修改该工具后需要先重新构建。
 

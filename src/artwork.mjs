@@ -75,7 +75,6 @@ export function artwork(art) {
     case 'protocols': return scope();
     case 'adsb': return flightPath();
     case 'echoes': return `<div class="record"></div><div class="sleeve">${photo('dusk')}<span>Echoes<br>of Change</span></div>`;
-    case 'balance': return `<div class="balance-art"><i></i><i></i><i></i></div>`;
     default: throw new Error('Unknown project art ' + art);
   }
 }

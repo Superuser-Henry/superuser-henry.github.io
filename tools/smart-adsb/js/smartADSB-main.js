@@ -119,14 +119,10 @@ function createCanvasMessage(canvas, message) {
   const width = canvas.width;
   const height = canvas.height;
   context.clearRect(0, 0, width, height);
-<<<<<<< HEAD
-  context.fillStyle = "#d9eeff";
-=======
-  context.fillStyle = "#c1c6cb";
->>>>>>> ab929b537562de6ac8faaab6b44c94d9c7f88a7e
+  context.fillStyle = "#f1eff7";
   context.fillRect(0, 0, width, height);
-  context.fillStyle = "rgba(230, 245, 252, 0.84)";
-  context.font = `${Math.max(14, Math.round(width / 38))}px Avenir Next, sans-serif`;
+  context.fillStyle = "#575161";
+  context.font = `${Math.max(14, Math.round(width / 38))}px Geist, sans-serif`;
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.fillText(message, width / 2, height / 2);
@@ -345,11 +341,7 @@ function drawTrajectoryFrame(timestampMs) {
   }
 
   context.clearRect(0, 0, width, height);
-<<<<<<< HEAD
-  context.fillStyle = "#d9eeff";
-=======
-  context.fillStyle = "#c1c6cb";
->>>>>>> ab929b537562de6ac8faaab6b44c94d9c7f88a7e
+  context.fillStyle = "#f1eff7";
   context.fillRect(0, 0, width, height);
 
   const orbitAngleRad = ((timestampMs % 15000) / 15000) * Math.PI * 2;
@@ -381,7 +373,7 @@ function drawTrajectoryFrame(timestampMs) {
       heightPx: lineHeightPx
     },
     {
-      strokeStyle: "rgba(135, 206, 250, 0.65)"
+      strokeStyle: "#b7a9e0"
     }
   );
   strokeAnisotropicPath(
@@ -392,7 +384,7 @@ function drawTrajectoryFrame(timestampMs) {
       heightPx: Math.max(1 * ratio, 1 * ratio)
     },
     {
-      strokeStyle: "rgba(54, 108, 168, 0.9)"
+      strokeStyle: "#6740d4"
     }
   );
 
@@ -403,7 +395,7 @@ function drawTrajectoryFrame(timestampMs) {
     context.beginPath();
     context.ellipse(first.x, first.y, Math.max(2.4, lineWidthPx * 0.24), Math.max(1.4, lineHeightPx * 0.38), 0, 0, Math.PI * 2);
     context.fill();
-    context.fillStyle = "rgba(135, 206, 250, 0.96)";
+    context.fillStyle = "#ff5004";
     context.beginPath();
     context.ellipse(last.x, last.y, Math.max(2.8, lineWidthPx * 0.28), Math.max(1.7, lineHeightPx * 0.45), 0, 0, Math.PI * 2);
     context.fill();

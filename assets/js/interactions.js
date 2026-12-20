@@ -121,6 +121,24 @@
   readTab();
   window.addEventListener('popstate', readTab);
 
+  // A taller entry closing above the selection can pull its title behind the header.
+  const entries = all('.entry');
+  let alignEntry;
+  for (const entry of entries) {
+    $('summary', entry).addEventListener('click', () => {
+      clearTimeout(alignEntry);
+      if (entry.open) return;
+      for (const other of entries) if (other !== entry) other.open = false;
+      alignEntry = setTimeout(() => {
+        if (!entry.open) return;
+        const top = entry.getBoundingClientRect().top;
+        if (top < header.offsetHeight || top > innerHeight * .55) {
+          entry.scrollIntoView({block:'start', behavior:scrollBehavior()});
+        }
+      }, reducedMotion.matches ? 0 : 360);
+    });
+  }
+
   // Native dialogs handle focus restoration, escape and the modal focus trap.
   for (const dialog of all('dialog')) {
     $('[data-close]',dialog).addEventListener('click',()=>dialog.close());
@@ -141,7 +159,14 @@
       preview.scrollTop = 0;
     });
   }
-  $('[data-repair]').addEventListener('click',()=>$('#repair').showModal());
+  for (const trigger of all('[data-project-dialog]')) {
+    const dialog = document.getElementById(trigger.getAttribute('aria-controls'));
+    trigger.addEventListener('click', () => {
+      for (const page of dialog.querySelectorAll('img[data-src]:not([src])')) page.src = page.dataset.src;
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    });
+  }
 
   const reel = $('.reel');
   const slides = all('[data-photo]', reel);
@@ -159,17 +184,18 @@
     frame.classList.remove('pending');
     frame.parentElement.style.backgroundImage = '';
   });
+  let collection=photos;
   let current = 0;
   function view(index, thumbnail) {
-    current = (index + photos.length) % photos.length;
-    const {id,title,alt} = photos[current];
+    current = (index + collection.length) % collection.length;
+    const {id,title,alt} = collection[current];
     const number = document.createElement('span');
-    number.textContent = String(current+1).padStart(2,'0') + ' / ' + photos.length;
+    number.textContent = String(current+1).padStart(2,'0') + ' / ' + collection.length;
     description.replaceChildren(number,title);
     frame.alt = alt;
     if (!viewer.open) viewer.showModal();
     if (id!==frame.dataset.asset) {
-      const preview = thumbnail || $('img',slides[current]);
+      const preview = thumbnail || $('img',slides.find(slide=>slide.dataset.photo===id));
       frame.parentElement.style.backgroundImage = preview.complete && preview.naturalWidth>1 && preview.currentSrc
         ? 'url("'+preview.currentSrc+'")' : '';
       frame.classList.add('pending');
@@ -180,7 +206,8 @@
   for (const btn of all('[data-photo]')) {
     btn.addEventListener('click', event => {
       if (suppressClick && event.detail > 0 && reel.contains(btn)) return;
-      view(photos.findIndex(photo=>photo.id === btn.dataset.photo), $('img',btn));
+      collection=reel.contains(btn) ? photos.filter((_,i)=>!slides[i].hidden) : photos;
+      view(collection.findIndex(photo=>photo.id === btn.dataset.photo), $('img',btn));
     });
   }
   all('[data-next]').forEach(btn=>btn.addEventListener('click',()=>view(current+Number(btn.dataset.next))));
@@ -206,13 +233,26 @@
   }
   function move(direction) {
     const limit = reel.scrollWidth - reel.clientWidth;
-    const origin = slides[0].offsetLeft;
-    const positions = slides.map(slide => Math.min(slide.offsetLeft - origin, limit));
+    const active=slides.filter(slide=>!slide.hidden);
+    const origin = active[0].offsetLeft;
+    const positions = active.map(slide => Math.min(slide.offsetLeft - origin, limit));
     const position = direction > 0
       ? positions.find(left => left > reel.scrollLeft + 2)
       : positions.findLast(left => left < reel.scrollLeft - 2);
     reel.scrollTo({ left:position ?? (direction > 0 ? limit : 0),behavior:scrollBehavior() });
   }
+  const categories=all('[data-category]');
+  for (const button of categories) button.addEventListener('click',()=>{
+    for (const item of categories) item.setAttribute('aria-pressed',String(item===button));
+    const category=button.dataset.category;
+    let count=0;
+    for (const slide of slides) {
+      slide.hidden=category!=='all' && slide.dataset.kind!==category;
+      if (!slide.hidden) $('.caption small',slide).textContent=String(++count).padStart(2,'0');
+    }
+    reel.scrollTo({left:0,behavior:'instant'});
+    updateArrows();
+  });
   previous.addEventListener('click', () => move(-1));
   next.addEventListener('click', () => move(1));
   reel.addEventListener('scroll',updateArrows,{passive:true});
@@ -244,18 +284,16 @@
   window.addEventListener('pointerup',finishDrag);
   window.addEventListener('pointercancel',finishDrag);
 
-  // Keep each arrangement legible, with a different photo in every position.
-  const arrangements = [
-    ['henry','sax','ecu','ride'], ['garage','band','tokyo','flight'],
-    ['ride','tokyo','dusk','lake'], ['henry','band','garage','flight']
-  ];
-  let arrangement = 0;
-  $('.shuffle').addEventListener('click', () => {
-    arrangement = (arrangement+1)%arrangements.length;
-    all('.postcard').forEach((card,i) => {
-      const btn = $('button',card);
-      const img = $('img',card);
-      const photo = photoById.get(arrangements[arrangement][i]);
+  const portraits=slides.filter(slide=>slide.dataset.kind==='portrait').map(slide=>slide.dataset.photo);
+  const cardsOnStage=all('.postcard');
+  function shuffle() {
+    const shown=cardsOnStage.map(card=>$('button',card).dataset.photo);
+    const available=portraits.filter(id=>!shown.includes(id));
+    cardsOnStage.forEach((card,i)=>{
+      const btn=$('button',card);
+      const img=$('img',card);
+      const [id]=available.splice(Math.floor(Math.random()*available.length),1);
+      const photo=photoById.get(id);
       btn.dataset.photo = photo.id;
       btn.setAttribute('aria-label','View photo — ' + photo.title);
       img.alt = photo.alt;
@@ -266,7 +304,27 @@
           {duration:480,easing:'ease-out',delay:38*i,fill:'backwards'});
       }
     });
-  });
+  }
+  const auto=$('.autoplay');
+  let paused=reducedMotion.matches;
+  let timer;
+  function schedule() {
+    clearTimeout(timer);
+    auto.textContent=paused?'▶':'Ⅱ';
+    auto.title=paused?'Resume automatic shuffle':'Pause automatic shuffle';
+    auto.setAttribute('aria-label',auto.title);
+    if (paused || document.hidden || $('dialog[open]')) return;
+    timer=setTimeout(()=>{
+      if ($('.hero-stage').getBoundingClientRect().bottom>100 && !$('.postcard button:focus-visible') && !$('dialog[open]')) shuffle();
+      schedule();
+    },15000);
+  }
+  auto.addEventListener('click',()=>{paused=!paused;schedule();});
+  $('.shuffle').addEventListener('click',()=>{shuffle();schedule();});
+  document.addEventListener('visibilitychange',schedule);
+  document.addEventListener('close',schedule,true);
+  reducedMotion.addEventListener('change',()=>{paused=reducedMotion.matches;schedule();});
+  schedule();
 
   const copy = $('.copy');
   let clearStatus;

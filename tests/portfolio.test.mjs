@@ -78,3 +78,52 @@ test('Navigation only links to available tools',()=>{
   }
   assert.ok(!/href="(\/|\.\/)?assets\/.*?\.tsx"/.test(html));
 });
+
+test('Gallery filters and both shuffle modes use the portrait pool exclusively',async()=>{
+  const {portraits}=await import('../src/content.mjs');
+  assert.equal(gallery.length,15);
+  assert.doesNotMatch(html,/At the gate|Race day|flight\.webp/);
+  assert.match(html,/Cycling training/);
+  for(const id of ['plane','stars','rest','cockpit','friends','stands','ride'])assert.ok(portraits.has(id));
+  const slides=gallery.map(([photo])=>({dataset:{photo,kind:portraits.has(photo)?'portrait':'other'}}));
+  const cards=[...html.matchAll(/<div class="postcard [^>]+>\s*<button type="button" data-photo="([^"]+)"/g)]
+    .map(([,photo])=>({button:{dataset:{photo},setAttribute(){}},img:{},animate(){}}));
+  assert.equal(cards.length,4);
+  const buttons={};
+  for(const key of ['.autoplay','.shuffle','.hero-stage'])buttons[key]={
+    addEventListener(event,fn){this[event]=fn;},setAttribute(){},getBoundingClientRect:()=>({bottom:700})
+  };
+  let tick;
+  const source=await readFile('dist/assets/js/interactions.js','utf8');
+  const code=source.slice(source.indexOf('  const portraits='),source.indexOf('  const copy ='));
+  new Script(code).runInNewContext({
+    slides,photoById:new Map(gallery.map(([id,title,alt])=>[id,{id,title,alt}])),
+    all:()=>cards,$:(selector,card)=>card?card[selector]:buttons[selector],
+    document:{addEventListener(){}},reducedMotion:{matches:false,addEventListener(){}},
+    portfolioPhotos:{set(img,id){img.id=id;}},
+    setTimeout(fn,ms){assert.equal(ms,15000);tick=fn;},clearTimeout(){tick=null;}
+  });
+  const ids=()=>cards.map(card=>card.button.dataset.photo);
+  assert.ok(ids().every(id=>portraits.has(id)));
+  for(let i=0;i<50;i++){
+    const old=ids();
+    if(i%2)buttons['.shuffle'].click();else tick();
+    assert.equal(new Set(ids()).size,4);
+    assert.ok(ids().every(id=>portraits.has(id)&&!old.includes(id)));
+  }
+  buttons['.autoplay'].click();
+  assert.equal(tick,null);
+  buttons['.autoplay'].click();
+  assert.equal(typeof tick,'function');
+});
+
+test('Project dialogs include both research papers and the ECU story', () => {
+  for (const id of ['repair','echoes','arinc']) {
+    assert.ok(html.includes(`data-project-dialog aria-controls="${id}"`));
+    assert.ok(html.includes(`<dialog class="research" id="${id}"`) || html.includes(`<dialog id="${id}"`));
+  }
+  for (const item of work.filter(item=>item.pdf)) {
+    assert.ok(html.includes(`href="${item.pdf}" download`));
+  }
+  assert.doesNotMatch(html,/Life Balance|work-life-balance|href="balance\//);
+});
