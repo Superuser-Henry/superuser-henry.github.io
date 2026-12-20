@@ -478,3 +478,14 @@ html:not(.js) .shuffle-controls{display:none}
 .print img[data-asset=henry]{object-position:68% 50%}
 @media(max-width:365px){.hero-meta .dot,.hero-meta time{display:none}}
 .project-stats{display:block;margin-top:10px;font-size:14px;font-weight:500}
+
+.language-picker{display:flex;align-items:center;gap:5px;border-top:1px solid var(--line);margin:5px 6px 0;padding:9px 6px 3px;font-size:14px}
+.language-picker span:first-child{margin-right:auto;color:var(--muted)}
+.language-picker button{width:38px;height:34px;border-radius:18px;font-weight:550}
+.language-picker button:hover{background:#ece6ff}
+.language-picker button[aria-pressed=true]{background:var(--ink);color:white}
+:lang(zh-CN) :is(h2,h3,.hello,.role,.pill,.tab){letter-spacing:normal}
+html:lang(zh-CN) :is(.about-copy p,.entry-body,.project-card>p){line-height:1.75;letter-spacing:normal}
+html:lang(zh-CN) .hero-copy p{line-height:1.6}
+html:lang(zh-CN) .hello{font-size:.78em}
+@media(max-width:600px){html:lang(zh-CN) .hero-meta{font-size:12px;flex-wrap:wrap}}

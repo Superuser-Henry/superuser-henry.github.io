@@ -17,7 +17,14 @@ const arrows = (kind, unit) => `<div class="arrows"><button class="round" data-$
 function header() {
   const toolsMenu = `<details class="tool-menu">
     <summary>Tools ${icon('chevron',14)}</summary>
-    <div class="tool-links">${tools.filter(t => !t.unavailable).map(t => `<a href="${t.slug}/"><i>${icon(t.icon,20)}</i><span>${t.title}<small>${t.label}</small></span>${icon('upRight',15)}</a>`).join('')}</div>
+    <div class="tool-links">${tools.filter(t => !t.unavailable).map(t => `<a href="${t.slug}/"><i>${icon(t.icon,20)}</i><span>${t.title}<small>${t.label}</small></span>${icon('upRight',15)}</a>`).join('')}
+      <div class="language-picker" role="group" aria-label="Language / 语言">
+        <span>Language · 语言</span>
+        <button type="button" data-language="zh" lang="zh-CN" aria-label="中文">中</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" data-language="en" lang="en" aria-label="English">EN</button>
+      </div>
+    </div>
   </details>`;
   return `<a class="skip" href="#main">Skip to main content</a>
   <header class="header">
@@ -214,6 +221,7 @@ export function documentPage() {
   <link rel="stylesheet" href="assets/css/styles.css">
   <script>document.documentElement.className = 'js'</script>
   <script id="photo-catalog" type="application/json">${JSON.stringify(photos)}</script>
+  <script defer src="assets/js/language.js"></script>
   <script defer src="assets/js/photos.js"></script>
   <script defer src="assets/js/interactions.js"></script>
   <script defer src="assets/js/play.js"></script>

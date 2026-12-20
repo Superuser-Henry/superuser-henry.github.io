@@ -97,7 +97,7 @@ test('Gallery filters and both shuffle modes use the portrait pool exclusively',
   const source=await readFile('dist/assets/js/interactions.js','utf8');
   const code=source.slice(source.indexOf('  const portraits='),source.indexOf('  const copy ='));
   new Script(code).runInNewContext({
-    slides,photoById:new Map(gallery.map(([id,title,alt])=>[id,{id,title,alt}])),
+    zh:false,slides,photoById:new Map(gallery.map(([id,title,alt])=>[id,{id,title,alt}])),
     all:()=>cards,$:(selector,card)=>card?card[selector]:buttons[selector],
     document:{addEventListener(){}},reducedMotion:{matches:false,addEventListener(){}},
     portfolioPhotos:{set(img,id){img.id=id;}},
